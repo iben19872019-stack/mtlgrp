@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>METAL GROUP | متجر أبواب وكراسي حديد</title>
+  <!-- TailwindCSS CDN (for quick demo; switch to local build for production) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .container-narrow { max-width: 1150px; }
+  </style>
+  <!-- React + ReactDOM (ESM) -->
+  <script type="importmap">
+    {"imports": {"react": "https://esm.sh/react@18","react-dom/client": "https://esm.sh/react-dom@18/client"}}
+  </script>
+</head>
+<body class="bg-[#F7F1E8] text-zinc-900">
+  <div id="root"></div>
+
+  <script type="module">
+    import React, { useMemo, useState, useEffect } from "react";
+    import { createRoot } from "react-dom/client";
+
+    const currency = new Intl.NumberFormat('ar-MA', { style: 'currency', currency: 'MAD', maximumFractionDigits: 0 });
+
+    const PRODUCTS = [
+      { id: 'door1', name: 'باب حديد كلاسيكي', price: 5200, image: 'https://images.unsplash.com/photo-1523419409543-447d9a77b2c8?q=80&w=1200&auto=format&fit=crop', tag: 'أبواب' },
+      { id: 'chair1', name: 'كرسي حديد حرف X', price: 950, image: 'https://images.unsplash.com/photo-1567016432779-094069958ea5?q=80&w=1200&auto=format&fit=crop', tag: 'كراسي' },
+      { id: 'table1', name: 'طاولة جانبية معدنية', price: 1150, image: 'https://images.unsplash.com/photo-1519710164239-da123dc03ef4?q=80&w=1200&auto=format&fit=crop', tag: 'طاولات' },
+      { id: 'lantern1', name: 'فانوس خارجي معدني', price: 420, image: 'https://images.unsplash.com/photo-1533750516457-a7f992034fec?q=80&w=1200&auto=format&fit=crop', tag: 'اكسسوارات' },
+    ];
+
+    function useLocalStorage(key, initial) {
+      const [value, setValue] = useState(() => {
+        try { return JSON.parse(localStorage.getItem(key)) ?? initial; } catch { return initial; }
+      });
+      useEffect(() => { localStorage.setItem(key, JSON.stringify(value)); }, [key, value]);
+      return [value, setValue];
+    }
+
+    function Navbar({ onOpenCart }) {
+      return (
+        <header className="sticky top-0 z-40 backdrop-blur supports-[backdrop-filter]:bg-[#F7F1E8]/70">
+          <div className="mx-auto container-narrow px-4 py-3 flex items-center justify-between">
+            <a href="#" className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-full border border-zinc-300 flex items-center justify-center">
+                <svg viewBox="0 0 24 24" className="w-5 h-5"><path fill="currentColor" d="M12 2c3.9 0 7 3.1 7 7v11h-4v-8a3 3 0 0 0-6 0v8H5V9c0-3.9 3.1-7 7-7Z"/></svg>
+              </div>
+              <div className="leading-tight">
+                <div className="text-xs tracking-widest text-zinc-600">DOORS & FURNITURE</div>
+                <div className="text-xl font-semibold">METAL GROUP</div>
+              </div>
+            </a>
+            <nav className="hidden md:flex gap-8 text-[15px]">
+              <a href="#home" className="hover:opacity-70">الرئيسية</a>
+              <a href="#products" className="hover:opacity-70">المنتجات</a>
+              <a href="#about" className="hover:opacity-70">من نحن</a>
+              <a href="#contact" className="hover:opacity-70">تواصل</a>
+            </nav>
+            <button onClick={onOpenCart} className="relative rounded-full border px-4 py-2 text-sm hover:bg-white/60">عربة التسوق</button>
+          </div>
+        </header>
+      );
+    }
+
+    function Hero() {
+      return (
+        <section id="home" className="mx-auto container-narrow px-4 pt-10 pb-14 grid md:grid-cols-2 gap-10 items-center">
+          <div>
+            <p className="text-xs tracking-widest text-zinc-600 mb-3">METAL GROUP</p>
+            <h1 className="text-4xl md:text-5xl font-serif leading-tight mb-6">أناقة المشغولات المعدنية</h1>
+            <p className="text-zinc-700 leading-8 mb-8">نصمم ونصنع أبواباً وكراسي وطاولات وفوانيس معدنية بجودة عالية وتصاميم راقية تناسب المنازل والفلل والمتاجر. نحرص على الدقة في اللحام والطلاء المقاوم للعوامل الجوية.</p>
+            <a href="#products" className="inline-block rounded-2xl bg-zinc-900 text-white px-6 py-3 text-sm hover:opacity-90">تسوق الآن</a>
+          </div>
+          <div className="aspect-[4/5] w-full bg-[url('https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1400&auto=format&fit=crop')] bg-cover bg-center rounded-2xl shadow"></div>
+        </section>
+      );
+    }
+
+    function ProductCard({ p, onAdd }) {
+      return (
+        <div className="group bg-[#FBF7F0] rounded-2xl overflow-hidden shadow-sm border border-zinc-200">
+          <div className="aspect-square bg-zinc-200">
+            <img src={p.image} alt={p.name} className="w-full h-full object-cover"/>
+          </div>
+          <div className="p-4">
+            <div className="text-xs text-zinc-600 mb-1">{p.tag}</div>
+            <h3 className="text-lg font-medium">{p.name}</h3>
+            <div className="flex items-center justify-between mt-3">
+              <span className="font-semibold">{currency.format(p.price)}</span>
+              <button onClick={() => onAdd(p)} className="text-sm rounded-xl border px-3 py-1.5 hover:bg-white">إضافة للسلة</button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function Products({ onAdd }) {
+      return (
+        <section id="products" className="mx-auto container-narrow px-4 py-12">
+          <div className="flex items-end justify-between mb-6">
+            <h2 className="text-2xl md:text-3xl font-serif">منتجات مختارة</h2>
+            <div className="text-sm text-zinc-600">أبواب • كراسي • طاولات • فوانيس</div>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {PRODUCTS.map(p => (
+              <ProductCard key={p.id} p={p} onAdd={onAdd} />
+            ))}
+          </div>
+        </section>
+      );
+    }
+
+    function Cart({ open, onClose, items, setItems, onCheckout }) {
+      const total = useMemo(() => items.reduce((s, it) => s + it.price * it.qty, 0), [items]);
+      function inc(id){ setItems(prev => prev.map(it => it.id===id? {...it, qty: it.qty+1}: it)); }
+      function dec(id){ setItems(prev => prev.map(it => it.id===id? {...it, qty: Math.max(1, it.qty-1)}: it)); }
+      function remove(id){ setItems(prev => prev.filter(it => it.id!==id)); }
+
+      return (
+        <div className={`fixed inset-0 z-50 ${open? '':'pointer-events-none'}`} aria-hidden={!open}>
+          <div className={`absolute inset-0 bg-black/30 transition-opacity ${open? 'opacity-100':'opacity-0'}`} onClick={onClose}></div>
+          <aside className={`absolute top-0 ${document.dir==='rtl' ? 'left-0' : 'right-0'} h-full w-full sm:w-[420px] bg-white shadow-xl transition-transform ${open? 'translate-x-0' : document.dir==='rtl' ? '-translate-x-full' : 'translate-x-full'}`}>
+            <div className="p-4 border-b flex items-center justify-between">
+              <h3 className="text-lg font-semibold">عربة التسوق</h3>
+              <button onClick={onClose} className="text-sm opacity-70 hover:opacity-100">إغلاق</button>
+            </div>
+            <div className="p-4 space-y-4 overflow-y-auto h-[calc(100%-160px)]">
+              {items.length===0 && <p className="text-sm text-zinc-600">السلة فارغة.</p>}
+              {items.map(it => (
+                <div key={it.id} className="flex gap-3 items-center border rounded-xl p-2">
+                  <img src={it.image} className="w-16 h-16 rounded-lg object-cover"/>
+                  <div className="flex-1">
+                    <div className="text-sm font-medium">{it.name}</div>
+                    <div className="text-xs text-zinc-600">{currency.format(it.price)}</div>
+                    <div className="mt-1 flex items-center gap-2">
+                      <button className="border rounded px-2" onClick={() => dec(it.id)}>-</button>
+                      <span className="min-w-6 text-center text-sm">{it.qty}</span>
+                      <button className="border rounded px-2" onClick={() => inc(it.id)}>+</button>
+                    </div>
+                  </div>
+                  <button onClick={() => remove(it.id)} className="text-xs text-red-600">حذف</button>
+                </div>
+              ))}
+            </div>
+            <div className="p-4 border-t space-y-3">
+              <div className="flex items-center justify-between font-semibold"><span>الإجمالي</span><span>{currency.format(total)}</span></div>
+              <button onClick={onCheckout} disabled={!items.length} className="w-full rounded-2xl bg-zinc-900 text-white px-4 py-3 text-sm disabled:opacity-40">إتمام الشراء (تجريبي)</button>
+            </div>
+          </aside>
+        </div>
+      );
+    }
+
+    function CheckoutModal({ open, onClose, onConfirm }){
+      const [form, setForm] = useState({ name:'', phone:'', city:'', address:'' });
+      function submit(e){ e.preventDefault(); onConfirm(form); }
+      return (
+        <div className={`fixed inset-0 z-50 ${open? '':'pointer-events-none'}`}>
+          <div className={`absolute inset-0 bg-black/30 transition-opacity ${open? 'opacity-100':'opacity-0'}`} onClick={onClose}></div>
+          <div className="absolute inset-0 grid place-items-center p-4">
+            <form onSubmit={submit} className="w-full max-w-lg bg-white rounded-2xl shadow-xl p-6 space-y-4">
+              <h3 className="text-xl font-semibold">بيانات التوصيل (تجريبي)</h3>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div><label className="text-sm">الاسم الكامل</label><input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} className="w-full mt-1 rounded-xl border px-3 py-2"/></div>
+                <div><label className="text-sm">الهاتف</label><input required value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} className="w-full mt-1 rounded-xl border px-3 py-2"/></div>
+                <div><label className="text-sm">المدينة</label><input required value={form.city} onChange={e=>setForm({...form,city:e.target.value})} className="w-full mt-1 rounded-xl border px-3 py-2"/></div>
+                <div className="md:col-span-2"><label className="text-sm">العنوان</label><input required value={form.address} onChange={e=>setForm({...form,address:e.target.value})} className="w-full mt-1 rounded-xl border px-3 py-2"/></div>
+              </div>
+              <div className="flex gap-3 justify-end">
+                <button type="button" onClick={onClose} className="rounded-xl border px-4 py-2">إلغاء</button>
+                <button className="rounded-xl bg-zinc-900 text-white px-4 py-2">تأكيد الطلب</button>
+              </div>
+              <p className="text-xs text-zinc-600">هذا نموذج دفع تجريبي بدون أي خصم حقيقي. بعد التأكيد ستظهر لك رسالة نجاح فقط.</p>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    function About() {
+      return (
+        <section id="about" className="mx-auto container-narrow px-4 py-16">
+          <div className="grid md:grid-cols-2 gap-8 items-center">
+            <div>
+              <h2 className="text-3xl font-serif mb-4">عن METAL GROUP</h2>
+              <p className="leading-8 text-zinc-700">نحن ورشة متخصصة في تصنيع المنتجات المعدنية الراقية: أبواب خارجية وداخلية، كراسي وطاولات للمنازل والمقاهي، وفوانيس وإكسسوارات للحدائق. نقدم خدمة طلاء احترافية مقاومة للصدأ والعوامل الجوية. الجودة والتسليم في الموعد هما أولويتنا.</p>
+            </div>
+            <div className="rounded-2xl overflow-hidden shadow">
+              <img className="w-full h-full object-cover" src="https://images.unsplash.com/photo-1612198187525-6d8c1f7f31b0?q=80&w=1400&auto=format&fit=crop" alt="metal work"/>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function Contact() {
+      return (
+        <section id="contact" className="mx-auto container-narrow px-4 pb-20">
+          <div className="rounded-2xl bg-[#FBF7F0] border p-6 md:p-8">
+            <h2 className="text-2xl font-serif mb-2">تواصل معنا</h2>
+            <p className="text-zinc-700 mb-4">للطلبات الخاصة أو عروض الجملة، راسلنا عبر واتساب أو الهاتف.</p>
+            <div className="grid sm:grid-cols-2 gap-4 text-sm">
+              <div className="rounded-xl border p-4"><div className="text-zinc-500 mb-1">الهاتف</div><div className="font-semibold">+212 6 00 00 00 00</div></div>
+              <div className="rounded-xl border p-4"><div className="text-zinc-500 mb-1">البريد</div><div className="font-semibold">sales@metalgroup.ma</div></div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function Footer(){
+      return (
+        <footer className="border-t py-6 text-center text-sm text-zinc-600">© {new Date().getFullYear()} METAL GROUP — جميع الحقوق محفوظة</footer>
+      )
+    }
+
+    function App(){
+      const [cartOpen, setCartOpen] = useState(false);
+      const [checkoutOpen, setCheckoutOpen] = useState(false);
+      const [cart, setCart] = useLocalStorage('mg-cart', []);
+
+      function addToCart(p){
+        setCart(prev => {
+          const f = prev.find(it => it.id===p.id);
+          if (f) return prev.map(it => it.id===p.id? {...it, qty: it.qty+1}: it);
+          return [...prev, {...p, qty: 1}];
+        });
+        setCartOpen(true);
+      }
+
+      function handleCheckout(){
+        setCartOpen(false); setCheckoutOpen(true);
+      }
+
+      function confirmOrder(form){
+        setCheckoutOpen(false);
+        setCart([]);
+        alert(`تم استلام طلبك يا ${form.name}! سنقوم بالتواصل عبر ${form.phone}. شكراً لثقتك بـ METAL GROUP.`);
+      }
+
+      return (
+        <div>
+          <Navbar onOpenCart={() => setCartOpen(true)} />
+          <Hero />
+          <Products onAdd={addToCart} />
+          <About />
+          <Contact />
+          <Footer />
+          <Cart open={cartOpen} onClose={() => setCartOpen(false)} items={cart} setItems={setCart} onCheckout={handleCheckout} />
+          <CheckoutModal open={checkoutOpen} onClose={() => setCheckoutOpen(false)} onConfirm={confirmOrder} />
+        </div>
+      );
+    }
+
+    createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html
